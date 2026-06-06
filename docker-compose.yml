@@ -1,0 +1,41 @@
+version: "3.8"
+
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=mysql://pm_bot:pm_bot_password@db:3306/pm_bot
+      - VITE_APP_ID=${VITE_APP_ID}
+      - VITE_KIMI_AUTH_URL=${VITE_KIMI_AUTH_URL}
+      - COOKIE_SECRET=${COOKIE_SECRET}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - app-data:/app/data
+
+  db:
+    image: mysql:8.0
+    environment:
+      - MYSQL_ROOT_PASSWORD=root_password
+      - MYSQL_DATABASE=pm_bot
+      - MYSQL_USER=pm_bot
+      - MYSQL_PASSWORD=pm_bot_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  app-data:
